@@ -12,6 +12,9 @@ class MonthYearPickerDialog extends StatefulWidget {
   /// Callback when a month/year is selected.
   final ValueChanged<DateTime> onSelect;
 
+  /// Custom short month labels.
+  final List<String>? shortMonthLabels;
+
   /// Minimum selectable year.
   final int minYear;
 
@@ -23,6 +26,7 @@ class MonthYearPickerDialog extends StatefulWidget {
     required this.selectedDate,
     required this.onSelect,
     this.theme,
+    this.shortMonthLabels,
     this.minYear = 1900,
     this.maxYear = 2100,
   });
@@ -72,7 +76,9 @@ class _MonthYearPickerDialogState extends State<MonthYearPickerDialog> {
         Theme.of(context).brightness,
       );
 
-  List<String> get _shortMonths => [
+  List<String> get _shortMonths =>
+      widget.shortMonthLabels ??
+      const [
         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
       ];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'date_picker_theme.dart';
 import 'month_year_picker_dialog.dart';
 
@@ -9,6 +10,7 @@ import 'month_year_picker_dialog.dart';
 /// - Month/year quick selector
 /// - Today highlighting
 /// - Date range constraints
+/// - Optional 24-hour time picker (HH:MM:SS)
 /// - Dark/light theme support
 class CustomDatePickerDialog extends StatefulWidget {
   /// The initially selected date.
@@ -35,6 +37,9 @@ class CustomDatePickerDialog extends StatefulWidget {
   /// Label for the select button.
   final String selectLabel;
 
+  /// Whether to show the time picker (HH:MM:SS) below the calendar.
+  final bool showTimePicker;
+
   const CustomDatePickerDialog({
     super.key,
     required this.initialDate,
@@ -45,9 +50,10 @@ class CustomDatePickerDialog extends StatefulWidget {
     this.monthLabels,
     this.cancelLabel = 'Cancel',
     this.selectLabel = 'Select',
+    this.showTimePicker = false,
   });
 
-  /// Show the dialog and return the selected date.
+  /// Show the dialog and return the selected date (with time if enabled).
   static Future<DateTime?> show({
     required BuildContext context,
     required DateTime initialDate,
@@ -58,6 +64,7 @@ class CustomDatePickerDialog extends StatefulWidget {
     List<String>? monthLabels,
     String cancelLabel = 'Cancel',
     String selectLabel = 'Select',
+    bool showTimePicker = false,
   }) {
     return showDialog<DateTime>(
       context: context,
@@ -70,6 +77,7 @@ class CustomDatePickerDialog extends StatefulWidget {
         monthLabels: monthLabels,
         cancelLabel: cancelLabel,
         selectLabel: selectLabel,
+        showTimePicker: showTimePicker,
       ),
     );
   }
@@ -81,12 +89,36 @@ class CustomDatePickerDialog extends StatefulWidget {
 class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
   late DateTime _selectedDate;
   late DateTime _displayedMonth;
+  late int _hour;
+  late int _minute;
+  late int _second;
+  late TextEditingController _hourController;
+  late TextEditingController _minuteController;
+  late TextEditingController _secondController;
 
   @override
   void initState() {
     super.initState();
     _selectedDate = widget.initialDate;
     _displayedMonth = DateTime(widget.initialDate.year, widget.initialDate.month);
+    _hour = widget.initialDate.hour;
+    _minute = widget.initialDate.minute;
+    _second = widget.initialDate.second;
+    _hourController = TextEditingController(text: _hour.toString().padLeft(2, '0'));
+    _minuteController = TextEditingController(text: _minute.toString().padLeft(2, '0'));
+    _secondController = TextEditingController(text: _second.toString().padLeft(2, '0'));
+  }
+
+  @override
+  void dispose() {
+    _hourController.dispose();
+    _minuteController.dispose();
+    _secondController.dispose();
+    super.dispose();
+  }
+
+  void _updateTimeController(TextEditingController controller, int value) {
+    controller.text = value.toString().padLeft(2, '0');
   }
 
   CustomDatePickerTheme get _theme =>
@@ -187,6 +219,12 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
 
             // Calendar grid
             _buildCalendarGrid(theme),
+
+            // Time picker
+            if (widget.showTimePicker) ...[
+              const SizedBox(height: 16),
+              _buildTimePicker(theme),
+            ],
             const SizedBox(height: 20),
 
             // Action buttons
@@ -358,7 +396,19 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
         ),
         const SizedBox(width: 8),
         ElevatedButton(
-          onPressed: () => Navigator.pop(context, _selectedDate),
+          onPressed: () {
+            final result = widget.showTimePicker
+                ? DateTime(
+                    _selectedDate.year,
+                    _selectedDate.month,
+                    _selectedDate.day,
+                    _hour,
+                    _minute,
+                    _second,
+                  )
+                : _selectedDate;
+            Navigator.pop(context, result);
+          },
           style: ElevatedButton.styleFrom(
             backgroundColor: theme.accentColor,
             foregroundColor: Colors.white,
@@ -374,12 +424,155 @@ class _CustomDatePickerDialogState extends State<CustomDatePickerDialog> {
     );
   }
 
+  Widget _buildTimePicker(CustomDatePickerTheme theme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        color: theme.hoverColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.access_time, size: 18, color: theme.mutedColor),
+          const SizedBox(width: 12),
+          _buildTimeField(
+            theme: theme,
+            value: _hour,
+            maxValue: 23,
+            controller: _hourController,
+            onChanged: (v) => setState(() => _hour = v),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              ':',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: theme.textColor,
+              ),
+            ),
+          ),
+          _buildTimeField(
+            theme: theme,
+            value: _minute,
+            maxValue: 59,
+            controller: _minuteController,
+            onChanged: (v) => setState(() => _minute = v),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              ':',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: theme.textColor,
+              ),
+            ),
+          ),
+          _buildTimeField(
+            theme: theme,
+            value: _second,
+            maxValue: 59,
+            controller: _secondController,
+            onChanged: (v) => setState(() => _second = v),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeField({
+    required CustomDatePickerTheme theme,
+    required int value,
+    required int maxValue,
+    required ValueChanged<int> onChanged,
+    required TextEditingController controller,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: () {
+            final newValue = value < maxValue ? value + 1 : 0;
+            onChanged(newValue);
+            _updateTimeController(controller, newValue);
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: Icon(Icons.keyboard_arrow_up, size: 20, color: theme.mutedColor),
+        ),
+        Container(
+          width: 44,
+          height: 36,
+          decoration: BoxDecoration(
+            color: theme.backgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: theme.accentColor.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Center(
+            child: TextField(
+              controller: controller,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(2),
+              ],
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: theme.textColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                isDense: true,
+              ),
+              onTap: () => controller.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: controller.text.length,
+              ),
+              onChanged: (text) {
+                final parsed = int.tryParse(text);
+                if (parsed != null && parsed >= 0 && parsed <= maxValue) {
+                  onChanged(parsed);
+                }
+              },
+              onEditingComplete: () {
+                final parsed = int.tryParse(controller.text) ?? 0;
+                final clamped = parsed.clamp(0, maxValue);
+                onChanged(clamped);
+                _updateTimeController(controller, clamped);
+                FocusScope.of(context).nextFocus();
+              },
+            ),
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            final newValue = value > 0 ? value - 1 : maxValue;
+            onChanged(newValue);
+            _updateTimeController(controller, newValue);
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: Icon(Icons.keyboard_arrow_down, size: 20, color: theme.mutedColor),
+        ),
+      ],
+    );
+  }
+
   void _showMonthYearPicker(CustomDatePickerTheme theme) {
     showDialog(
       context: context,
       builder: (context) => MonthYearPickerDialog(
         selectedDate: _displayedMonth,
         theme: theme,
+        shortMonthLabels: widget.monthLabels,
         onSelect: (date) {
           setState(() {
             _displayedMonth = date;

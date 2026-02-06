@@ -3,6 +3,8 @@ import 'screens/basic_example.dart';
 import 'screens/themed_example.dart';
 import 'screens/date_range_example.dart';
 import 'screens/localized_example.dart';
+import 'screens/time_picker_example.dart';
+import 'screens/showcase_example.dart';
 
 void main() {
   runApp(const DateWidgetExampleApp());
@@ -46,6 +48,12 @@ class ExampleHomePage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _ExampleTile(
+            title: 'Showcase',
+            subtitle: 'All widget variants at a glance',
+            icon: Icons.grid_view,
+            onTap: () => _navigateTo(context, const ShowcaseExample()),
+          ),
+          _ExampleTile(
             title: 'Basic Usage',
             subtitle: 'Simple date picker with default settings',
             icon: Icons.calendar_today,
@@ -62,6 +70,12 @@ class ExampleHomePage extends StatelessWidget {
             subtitle: 'Limit selectable dates with min/max bounds',
             icon: Icons.date_range,
             onTap: () => _navigateTo(context, const DateRangeExample()),
+          ),
+          _ExampleTile(
+            title: 'Date & Time Picker',
+            subtitle: 'Combined date and 24-hour time selection',
+            icon: Icons.schedule,
+            onTap: () => _navigateTo(context, const TimePickerExample()),
           ),
           _ExampleTile(
             title: 'Localization',
