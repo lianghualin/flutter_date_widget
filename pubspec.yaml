@@ -1,9 +1,18 @@
-name: date_widget
+name: modern_date_picker
 description: "A beautiful, customizable date picker widget for Flutter with modern calendar UI, month/year navigation, and dark/light theme support."
-version: 0.0.1
+version: 0.1.0
+homepage: https://github.com/lianghualin/flutter_date_widget
+repository: https://github.com/lianghualin/flutter_date_widget
+issue_tracker: https://github.com/lianghualin/flutter_date_widget/issues
+topics:
+  - widget
+  - date-picker
+  - calendar
+  - ui
+  - time-picker
 
 environment:
-  sdk: ^3.10.7
+  sdk: ^3.0.0
   flutter: ">=1.17.0"
 
 dependencies:

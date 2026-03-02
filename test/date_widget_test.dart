@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:date_widget/date_widget.dart';
+import 'package:modern_date_picker/modern_date_picker.dart';
 
 void main() {
   test('CustomDatePickerTheme light preset has correct colors', () {

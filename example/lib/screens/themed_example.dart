@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:date_widget/date_widget.dart';
+import 'package:modern_date_picker/modern_date_picker.dart';
 
 /// Demonstrates custom theming options for the date picker.
 class ThemedExample extends StatefulWidget {

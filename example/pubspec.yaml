@@ -1,16 +1,16 @@
-name: date_widget_example
-description: Demonstrates how to use the date_widget package.
+name: modern_date_picker_example
+description: Demonstrates how to use the modern_date_picker package.
 publish_to: 'none'
 
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.10.7
+  sdk: ^3.0.0
 
 dependencies:
   flutter:
     sdk: flutter
-  date_widget:
+  modern_date_picker:
     path: ../
 
 dev_dependencies:

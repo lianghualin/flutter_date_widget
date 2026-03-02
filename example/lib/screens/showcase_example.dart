@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:date_widget/date_widget.dart';
+import 'package:modern_date_picker/modern_date_picker.dart';
 
 /// A showcase page displaying all widget variants in a 2-column wrap layout.
 class ShowcaseExample extends StatelessWidget {
@@ -157,7 +157,7 @@ class ShowcaseExample extends StatelessWidget {
       body: ListView.separated(
         padding: const EdgeInsets.all(8),
         itemCount: rows.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, index) => rows[index],
       ),
     );

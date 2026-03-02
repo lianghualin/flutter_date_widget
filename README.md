@@ -1,14 +1,15 @@
-# date_widget
+# modern_date_picker
 
 A beautiful, customizable date picker widget for Flutter with modern calendar UI, dark/light theme support, optional time picker, and full localization.
 
 [![Flutter](https://img.shields.io/badge/Flutter-%3E%3D1.17.0-blue.svg)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-%5E3.10.7-blue.svg)](https://dart.dev)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.0.0-blue.svg)](https://dart.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![pub package](https://img.shields.io/pub/v/modern_date_picker.svg)](https://pub.dev/packages/modern_date_picker)
 
 ## Demo
 
-![Demo](example.png)
+![Demo](https://raw.githubusercontent.com/lianghualin/flutter_date_widget/main/example.png)
 
 ## Features
 
@@ -27,12 +28,11 @@ A beautiful, customizable date picker widget for Flutter with modern calendar UI
 
 ### Installation
 
-Add `date_widget` to your `pubspec.yaml`:
+Add `modern_date_picker` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  date_widget:
-    path: ../date_widget  # or your package source
+  modern_date_picker: ^0.1.0
 ```
 
 Then run:
@@ -44,7 +44,7 @@ flutter pub get
 ### Import
 
 ```dart
-import 'package:date_widget/date_widget.dart';
+import 'package:modern_date_picker/modern_date_picker.dart';
 ```
 
 ## Usage
